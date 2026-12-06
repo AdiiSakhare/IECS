@@ -25,7 +25,7 @@ const requirements = [
  ['Annual maintenance for plant equipment', 'support', ['annual', 'maintenance', 'plant equipment']],
  ['Manufacturing setup shifting and relocation', 'support', ['manufacturing setups', 'relocation|relocating', 'shifting|relocat']]
 ];
-const html=fs.readFileSync('dist/services.html','utf8');
+const html=fs.readFileSync('services.html','utf8');
 const normalize=s=>s.replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').toLowerCase();
 const sections=Object.fromEntries([...html.matchAll(/<section class="service-group" id="([^"]+)">([\s\S]*?)<\/section>/g)].map(([,id,body])=>[id,body]));
 const report=requirements.map(([service,group,terms],i)=>{
@@ -37,7 +37,7 @@ const report=requirements.map(([service,group,terms],i)=>{
 });
 const pages=['index','about','services','products','contact'];
 for(const page of pages){
- const published=fs.readFileSync(`dist/${page}.html`,'utf8');
+ const published=fs.readFileSync(`${page}.html`,'utf8');
  assert(published.includes('tel:+919527380281')&&published.includes('mailto:iecs.control@gmail.com'),`${page}: client contact actions`);
  assert(!/\b(?:guaranteed|zero defects|100% safe|responds fast|on-time delivery|trusted by)\b/i.test(normalize(published)),`${page}: unsupported performance or endorsement claim`);
 }

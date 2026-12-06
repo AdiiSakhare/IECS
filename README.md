@@ -1,21 +1,23 @@
 # IECS website
 
-Five pages: Home, About, Services, Equipment and Contact. The Equipment page retains `products.html` so existing URLs continue to work. A complete redesign with pure white backgrounds, orange accents, self-hosted Manrope and IBM Plex Mono, responsive layouts and reduced-motion support.
+Five pages: Home, About, Services, Products and Contact. The Products page is served at `products.html`. A complete redesign with pure white backgrounds, orange accents, self-hosted Manrope and IBM Plex Mono, responsive layouts and reduced-motion support.
 
 ## Run locally
 
-Requires Node.js 20 or newer. No dependency installation is needed.
+Serve the project root with any static HTTP server. For example, with Python 3:
 
 ```sh
-npm run build
-npm run dev
+python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open http://localhost:4173. `PORT=8080 npm run dev` selects another port.
+Open http://127.0.0.1:4173. The home-page product dialog loads `js/catalog.json` over HTTP. To use the project's optional preview server with cache disabled, run `node scripts/serve.mjs`.
+
+The optional maintenance scripts use Node.js 20 or newer. Run them from the project root after updating the page templates, configuration or cache-versioned assets:
 
 ```sh
-npm run check
-npm run check:content
+node scripts/build.mjs
+node scripts/check.mjs
+node scripts/content-check.mjs
 ```
 
 ## Editing
@@ -26,21 +28,23 @@ npm run check:content
 - `docs/FINAL-CONTENT-AUDIT.md`: 20-service brochure mapping, web verification sources, copy decisions and current QA results.
 - `docs/CLIENT-ALIGNMENT.md`: source mapping, editorial decisions and validation for the company alignment.
 - `scripts/build.mjs`: shared page templates, family summaries, navigation and copy. Running the build regenerates all five HTML pages, `js/catalog.json` and the page inventory in `js/pages.json`.
-- `css/site.css`: design tokens and responsive layouts.
-- `js/site.js`: navigation, equipment filters, native capability dialogs, and service interactions.
+- `css/typography.css`: local fonts, responsive type scale, line heights, and letter spacing.
+- `css/components.css`: shared component styles, variants, and responsive states.
+- `css/site.css`: spacing and color tokens, global styles, and page layouts. Use the shared `--space-*` tokens for gaps, margins, and padding. Prefer 8px steps, with 4px steps for finer spacing.
+- `js/site.js`: navigation, section index highlighting, home-page equipment dialogs, and service interactions.
 - `assets/generated/`: optimized new visuals; originals remain in `/workspace/generated_images` in the creation workspace.
 
-For a build-based deployment, publish **`dist/`**. GitHub Pages can also serve the committed five HTML pages and their public assets from the branch root. All release branches must contain the same reviewed website before switching the publishing branch. The repository root also contains internal review documents; `dist/` contains only deployable files.
+For GitHub Pages, publish from the branch root. If you upload the site to a static host manually, upload the five root HTML pages, `css/`, `js/`, and the public images, fonts and icons under `assets/`.
 
 ## Browser checks
 
 With Playwright installed and the preview server running:
 
 ```sh
-npm run check:browser
+node scripts/browser-check.mjs
 ```
 
-Optional environment variables: `CHROMIUM_PATH` for an existing Chromium executable, `PLAYWRIGHT_MODULE` for a provisioned Playwright module and `PREVIEW_URL` for another local preview address. The check covers every page at 320, 390, 768 and 1440 pixels, then follows product dialogs and service accordions to the Contact page. `--flows-only` reruns just those interactions.
+Optional environment variables: `CHROMIUM_PATH` for an existing Chromium executable, `PLAYWRIGHT_MODULE` for a provisioned Playwright module and `PREVIEW_URL` for another local preview address. The check covers every page at 320, 390, 768 and 1440 pixels, then exercises product section links, home-page product dialogs and service accordions. `--flows-only` reruns just those interactions.
 
 ## Contact behavior
 
@@ -48,4 +52,4 @@ The Contact page is a static directory with email, phone and address. There is n
 
 ## Equipment imagery
 
-The existing visual direction is preserved. Generated imagery illustrates equipment concepts; it is not evidence of completed IECS projects, exact product specifications or commercial configurations. The capability catalogue uses client-documented descriptions instead of inferring features from the images. Individual variants intentionally have no images when no suitable illustration is available. Retired site code, reference pages and unused product assets have been removed. Internal documents remain excluded from `dist/`.
+The Products page lists individual equipment entries on one page. Its catalogue images are 960 × 720 WebP assets under `assets/generated/catalog/`, with original product photos where available and illustrative images for the remaining entries. Generated images do not establish exact specifications or commercial configurations. The About page includes workshop illustrations based on client references.

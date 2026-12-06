@@ -26,12 +26,12 @@ The unclear business-card phrase “Maintenance of Filed Work” is not reinterp
 
 ## Equipment and editorial decisions
 
-The Equipment page keeps `products.html` and the existing filter/dialog interaction. Six groups replace the 34 image-derived product variants: machines/tooling; panels/controls; testing/traceability; conveyors/assembly lines; workstations/safety; storage/material handling. The groups describe custom capabilities rather than an off-the-shelf catalogue. No ESD ratings, camera/lighting specifications, capacities, fixed configurations or other technical specifications are inferred from AI illustrations.
+The Products page lists individual equipment and systems from the client’s specialties, key-services and About Us sheets, grouped under six headings on one page. The two vision-testing units use the original IECS product images recovered from the repository, and the mobile heated tank uses the new client reference. Reference-based illustrations use the current IECS logo where branding is visible. Service-only activities such as installation, maintenance and fabrication are available on the Services page. The earlier 34-item reference list is not treated as client catalogue data.
 
 SCADA, robotic integration, retrofitting, genuine spare parts and detailed preventive-maintenance contract promises are excluded because the supplied text does not establish them. No project history, customer endorsements, company age, delivery guarantee or response-time promise is added. Retired drafts, source code and reference assets have been removed; the current publishing inputs live in `config/` and `scripts/build.mjs`.
 
 ## Validation
 
-Run `npm run build`, `npm run check`, and `npm run check:browser` against the local server. Static checks cover five pages, relative links/assets/anchors, client contact actions and map query, published equipment data, service count, unsupported claims and absence of retired site assets. Browser checks cover all pages at 320, 390, 768 and 1440 pixels, all six equipment filters/dialogs, dialog focus restoration, service accordions, mobile menu, contact paths and reduced motion. Browser reports and screenshots are saved in ignored `artifacts/`.
+Run `node scripts/build.mjs`, `node scripts/check.mjs`, and `node scripts/browser-check.mjs` against the local server. Static checks cover five pages, relative links/assets/anchors, client contact actions and map query, published equipment data, service count, unsupported claims and absence of retired site assets. Browser checks cover all pages at 320, 390, 768 and 1440 pixels, all six equipment filters/dialogs, dialog focus restoration, service accordions, mobile menu, contact paths and reduced motion. Browser reports and screenshots are saved in ignored `artifacts/`.
 
-Use `dist/` for build-based deployment. The current release is synchronised across the repository branches.
+GitHub Pages can serve the static site from the publishing branch root. The current release is synchronised across the repository branches.

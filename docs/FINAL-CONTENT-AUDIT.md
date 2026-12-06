@@ -29,7 +29,7 @@ The attached client image lists 20 services. All 20 were already covered in the 
 | 19 | Annual maintenance for plant equipment | Annual Plant Maintenance | Installation & Plant Support |
 | 20 | Manufacturing setup shifting and relocation | Machine & Plant Relocation | Installation & Plant Support |
 
-`npm run check:content` checks this mapping against the generated service disclosures rather than only the configuration file. It requires the distinct capability terms and a contact link for each brochure requirement, checks the supplied phone/email links across all five pages, and rejects selected unsupported performance and endorsement claims. The machine-readable result is saved to ignored `artifacts/service-coverage.json`.
+`node scripts/content-check.mjs` checks this mapping against the generated service disclosures rather than only the configuration file. It requires the distinct capability terms and a contact link for each brochure requirement, checks the supplied phone/email links across all five pages, and rejects selected unsupported performance and endorsement claims. The machine-readable result is saved to ignored `artifacts/service-coverage.json`.
 
 ## Web verification and evidence limits
 
@@ -71,4 +71,4 @@ These checks establish content coverage and local Chromium behaviour. They do no
 
 ## Release scope
 
-The user subsequently approved the new website on every repository branch. Keep `dev-branch`, `QA` and `main` aligned using normal fast-forward pushes. The separate `iecs-website` repository is explicitly excluded from changes. GitHub Pages publishes the branch selected in repository settings; preserving a branch does not isolate it from hosting when that branch is the configured source. Deployable build output remains `dist/`.
+The user subsequently approved the new website on every repository branch. Keep `dev-branch`, `QA` and `main` aligned using normal fast-forward pushes. The separate `iecs-website` repository is explicitly excluded from changes. GitHub Pages publishes the branch selected in repository settings; preserving a branch does not isolate it from hosting when that branch is the configured source. The static site is served from the publishing branch root.

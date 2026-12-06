@@ -8,19 +8,47 @@
     "variants": [
       {
         "name": "Special-purpose machines",
-        "description": "Design, development, building and assembly of complete machines for specific production requirements."
+        "description": "Design, development, building and assembly of complete machines for specific production requirements.",
+        "image": "assets/generated/heroes/services.webp",
+        "imageAlt": "Illustrative special-purpose machine with a guarded work cell and conveyor",
+        "imageWidth": 1672,
+        "imageHeight": 941,
+        "catalogImage": "assets/generated/catalog/special-purpose-machines.webp"
       },
       {
         "name": "Press machines",
-        "description": "Press machine solutions developed around the component and pressing operation."
+        "description": "Press machine solutions developed around the component and pressing operation.",
+        "image": "assets/generated/machines.webp",
+        "imageAlt": "Guarded press machine with tooling on an adjacent work table",
+        "catalogImage": "assets/generated/catalog/press-machines.webp"
       },
       {
-        "name": "Mechanical tooling & fixtures",
-        "description": "Mechanical tools, special assembly tools, jigs, checking fixtures and fixturing solutions."
+        "name": "Mechanical tooling & assembly fixtures",
+        "description": "Mechanical tools, assembly tools and jigs that position components for repeatable production work.",
+        "image": "assets/generated/services/machines.webp",
+        "imageAlt": "Illustrative machined assembly fixture with clamps and locating pins",
+        "imageWidth": 1672,
+        "imageHeight": 941,
+        "catalogImage": "assets/generated/catalog/mechanical-tooling-assembly-fixtures.webp"
       },
       {
-        "name": "Prototyping & sample development",
-        "description": "Prototype and sample development to support new components and manufacturing processes."
+        "name": "Checking fixtures",
+        "description": "Dedicated fixtures that hold components in position so their features can be checked consistently.",
+        "catalogImage": "assets/generated/catalog/checking-fixtures.webp",
+        "imageAlt": "Checking fixture with a clamped machined casing and a dial indicator"
+      },
+      {
+        "name": "Custom machinery",
+        "description": "Complete machine design, building and assembly around your component, operation and production layout.",
+        "catalogImage": "assets/generated/catalog/custom-machinery.webp",
+        "imageAlt": "Custom guarded assembly machine with an operator control panel"
+      },
+      {
+        "name": "Mobile stainless steel heated tank",
+        "description": "A wheeled stainless steel tank with a hinged lid, push handle and temperature controller.",
+        "image": "assets/generated/heated-tank.webp",
+        "imageAlt": "Wheeled stainless steel heated tank with its hinged lid open and a side-mounted temperature controller",
+        "catalogImage": "assets/generated/catalog/mobile-stainless-steel-heated-tank.webp"
       }
     ]
   },
@@ -28,24 +56,42 @@
     "id": "controls",
     "name": "Panels & control systems",
     "desc": "Electrical panels, PLC and control software, and hydraulic and pneumatic control systems.",
-    "image": "heroes/services",
+    "image": "controls",
     "tags": "Electrical panels · PLC · Fluid controls",
     "variants": [
       {
-        "name": "Control & LT / HT panels",
-        "description": "Process control panels and LT and HT electrical panel design and development, including panel wiring."
+        "name": "Process control panels",
+        "description": "Process control panels designed and wired around machine and production requirements.",
+        "image": "assets/generated/controls.webp",
+        "imageAlt": "Open industrial control panel with mounted electrical components",
+        "catalogImage": "assets/generated/catalog/process-control-panels.webp"
       },
       {
-        "name": "PLC & control software",
-        "description": "PLC automation and control software design and development for machines and assembly processes."
+        "name": "LT and HT electrical panels",
+        "description": "Low-tension and high-tension electrical panels designed around the installation requirements.",
+        "catalogImage": "assets/generated/catalog/lt-and-ht-electrical-panels.webp",
+        "imageAlt": "Two freestanding electrical switchgear cabinets with meters and controls"
+      },
+      {
+        "name": "PLC automation & control software",
+        "description": "Programmable logic controller (PLC) automation and control software for machines and assembly processes.",
+        "catalogImage": "assets/generated/catalog/plc-automation-control-software.webp",
+        "imageAlt": "Industrial demonstration panel with PLC modules and an operator interface"
       },
       {
         "name": "Hydraulic & pneumatic controls",
-        "description": "Hydraulic and pneumatic system control design and development."
+        "description": "Hydraulic and pneumatic system control design and development.",
+        "catalogImage": "assets/generated/catalog/hydraulic-pneumatic-controls.webp",
+        "imageAlt": "Hydraulic power unit and pneumatic valve manifold on a demonstration skid"
       },
       {
-        "name": "Industrial wiring & pipelines",
-        "description": "Industrial DB wiring, electrical cabling and pneumatic pipeline work."
+        "name": "Industrial automation systems",
+        "description": "Automation for manufacturing and assembly tasks, including low-cost solutions suited to your process.",
+        "image": "assets/generated/services/automation.webp",
+        "imageAlt": "Illustrative PLC-controlled production cell with guarding and an operator panel",
+        "imageWidth": 1672,
+        "imageHeight": 941,
+        "catalogImage": "assets/generated/catalog/industrial-automation-systems.webp"
       }
     ]
   },
@@ -57,16 +103,50 @@
     "tags": "EOL testing · Identification · Data",
     "variants": [
       {
-        "name": "Testing setups & EOL machines",
-        "description": "Design and development of testing setups and end-of-line testing machines for production checks."
+        "name": "Vision Testing System",
+        "description": "An enclosed vision inspection cell with an operator display and fixtures for repeatable checks.",
+        "image": "assets/generated/vision-system.webp",
+        "imageAlt": "IECS Vision Testing System enclosure with a monitor and part fixtures",
+        "imageWidth": 550,
+        "imageHeight": 720,
+        "catalogImage": "assets/generated/catalog/vision-testing-system.webp"
+      },
+      {
+        "name": "Vision Testing Bench",
+        "description": "A bench for camera-based component checks with integrated lighting and an operator display.",
+        "image": "assets/generated/vision-bench.webp",
+        "imageAlt": "IECS Vision Testing Bench with linear lighting and a mounted display",
+        "imageWidth": 405,
+        "imageHeight": 720,
+        "catalogImage": "assets/generated/catalog/vision-testing-bench.webp"
+      },
+      {
+        "name": "End-of-line testing machines",
+        "description": "Equipment that checks production parts at the end of a manufacturing or assembly process.",
+        "image": "assets/generated/vision.webp",
+        "imageAlt": "Enclosed end-of-line testing station with test fixtures",
+        "catalogImage": "assets/generated/catalog/end-of-line-testing-machines.webp"
+      },
+      {
+        "name": "Production testing setups",
+        "description": "Dedicated setups for checking components against your production requirements.",
+        "image": "assets/generated/services/testing.webp",
+        "imageAlt": "Illustrative production test fixture with a mounted part and scanner",
+        "imageWidth": 1672,
+        "imageHeight": 941,
+        "catalogImage": "assets/generated/catalog/production-testing-setups.webp"
       },
       {
         "name": "Barcode scanning systems",
-        "description": "Barcode scanning to support identification and traceability within the manufacturing process."
+        "description": "Barcode scanning to support identification and traceability within the manufacturing process.",
+        "catalogImage": "assets/generated/catalog/barcode-scanning-systems.webp",
+        "imageAlt": "Fixed barcode reader above a labelled part in a locating fixture"
       },
       {
         "name": "Process & data traceability",
-        "description": "Solutions for recording and tracking process parameters and production data."
+        "description": "Solutions for recording and tracking process parameters and production data.",
+        "catalogImage": "assets/generated/catalog/process-data-traceability.webp",
+        "imageAlt": "Industrial traceability terminal with a monitor, code reader and part fixture"
       }
     ]
   },
@@ -78,12 +158,20 @@
     "tags": "Assembly · Conveyors · Poka-Yoke",
     "variants": [
       {
-        "name": "Assembly line setup",
-        "description": "Assembly process layouts and setups with special tooling and engineering controls."
+        "name": "Assembly lines",
+        "description": "Assembly lines and workstations with special tooling and engineering controls matched to the production sequence.",
+        "image": "assets/generated/services/hero.webp",
+        "imageAlt": "Illustrative guarded assembly line with a pallet conveyor and control cabinet",
+        "imageWidth": 1672,
+        "imageHeight": 941,
+        "catalogImage": "assets/generated/catalog/assembly-lines.webp"
       },
       {
         "name": "Conveyor automation",
-        "description": "Assembly conveyor setup with Poka-Yoke mistake-proofing provisions."
+        "description": "Assembly conveyor systems with Poka-Yoke features to help prevent or detect assembly errors.",
+        "image": "assets/generated/conveyors.webp",
+        "imageAlt": "Inclined green-belt conveyor with a metal frame",
+        "catalogImage": "assets/generated/catalog/conveyor-automation.webp"
       }
     ]
   },
@@ -96,11 +184,16 @@
     "variants": [
       {
         "name": "Ergonomic workstations",
-        "description": "Workstations and ergonomic solutions designed around the operator and assembly task."
+        "description": "Workstations and ergonomic solutions designed around the operator and assembly task.",
+        "image": "assets/generated/workbenches.webp",
+        "imageAlt": "Aluminium assembly workstation with an overhead frame",
+        "catalogImage": "assets/generated/catalog/ergonomic-workstations.webp"
       },
       {
-        "name": "Machine safety provisions",
-        "description": "Machinery safety interlocks and guarding provisions for production equipment."
+        "name": "Machine safety interlocks & guarding",
+        "description": "Machinery safety interlocks and guarding provisions for production equipment.",
+        "catalogImage": "assets/generated/catalog/machine-safety-interlocks-guarding.webp",
+        "imageAlt": "Mesh machine enclosure with a swing door and safety interlock"
       }
     ]
   },
@@ -112,12 +205,23 @@
     "tags": "Racks · Bins · Special trolleys",
     "variants": [
       {
-        "name": "Storage racks & bins",
-        "description": "Storage racks and bins designed and built for parts organisation and manufacturing setups."
+        "name": "Storage racks",
+        "description": "Custom racks built around your parts, stock and available shop-floor space.",
+        "catalogImage": "assets/generated/catalog/storage-racks.webp",
+        "imageAlt": "Four-level metal storage rack holding parts and bins"
       },
       {
-        "name": "Special trolleys & material handling",
-        "description": "Special trolley development and material-handling solutions to support movement of parts."
+        "name": "Storage bins",
+        "description": "Bins for organising parts in production and storage areas.",
+        "catalogImage": "assets/generated/catalog/storage-bins.webp",
+        "imageAlt": "Stacked blue and grey open-front industrial parts bins"
+      },
+      {
+        "name": "Special trolleys & material-handling equipment",
+        "description": "Special trolley development and material-handling solutions to support movement of parts.",
+        "image": "assets/generated/storage.webp",
+        "imageAlt": "Two upright material-handling trolleys on casters",
+        "catalogImage": "assets/generated/catalog/special-trolleys-material-handling-equipment.webp"
       }
     ]
   }

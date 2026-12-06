@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -7,22 +8,201 @@ const families = JSON.parse(fs.readFileSync('config/equipment.json','utf8'));
 const groups = JSON.parse(fs.readFileSync('config/services.json','utf8'));
 const {contact:contactDetails}=JSON.parse(fs.readFileSync('config/site.json','utf8'));
 const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const arrow = '<span aria-hidden="true">↗</span>';
+const assetVersions = new Map();
+// The font preload must use the same URL as the @font-face source.
+const manropeFont = 'assets/fonts/manrope-latin-wght-normal.woff2';
+function versionedAsset(file) {
+  if (!assetVersions.has(file)) {
+    const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+    assetVersions.set(file, hash);
+  }
+  return `${file}?v=${assetVersions.get(file)}`;
+}
+const icon = (name, fallback, extra = '') => `<i class="icon${extra ? ' ' + extra : ''}" data-lucide="${name}" aria-hidden="true">${fallback}</i>`;
+const arrow = icon('arrow-up-right', '↗');
+const partners = [
+  ['saleri', 'Saleri'],
+  ['williams-controls', 'Williams Controls'],
+  ['mhatre-hitech-india', 'Mhatre Hitech India Pvt. Ltd.'],
+  ['spal-automotive', 'SPAL Automotive'],
+  ['opmobility', 'OPmobility'],
+  ['sl-lumax', 'SL Lumax'],
+];
 
-const link=(href,text,cls='button')=>`<a class="${cls}" href="${href}">${text}${arrow}</a>`;
-function header(current){return `<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="IECS home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>IECS<span class="brand-dot">.</span></span></a><span class="brand-caption">Industrial engineering<br>Control services</span><button class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span>Menu</span><span class="menu-icon" aria-hidden="true"></span></button><nav id="navigation" aria-label="Main navigation">${[['index','Home'],['services','Services'],['products','Equipment'],['about','About']].map(([p,t])=>`<a href="${p}.html" ${current===p?'aria-current="page"':''}>${t}</a>`).join('')}${link('contact.html','Let’s talk','button button-small button-orange')}</nav></div></header>`;}
-function footer(){return `<footer class="site-footer"><div class="container"><div class="footer-top"><a class="brand" href="index.html">IECS<span class="brand-dot">.</span></a><p>Practical engineering.<br>Better production.</p><div><a href="services.html">Services</a><a href="products.html">Equipment</a><a href="about.html">About IECS</a><a href="contact.html">Start a conversation ${arrow}</a></div></div><div class="footer-contact"><p><strong>${escapeHtml(contactDetails.name)}</strong><br><a href="tel:${contactDetails.phone.replace(/[^+0-9]/g,'')}">${escapeHtml(contactDetails.phone)}</a><br><a href="mailto:${escapeHtml(contactDetails.email)}">${escapeHtml(contactDetails.email)}</a></p><p>${escapeHtml(contactDetails.address)}</p><p>GSTIN: ${escapeHtml(contactDetails.gstin)}</p></div><div class="footer-bottom"><span>© ${new Date().getUTCFullYear()} IECS. All rights reserved.</span><span>Industrial Engineering Control Services</span><a href="#top">Back to top ↑</a></div></div></footer>`;}
-function contactDirectory(){return `<section class="sample-details contact-directory" aria-labelledby="contact-details-title"><p class="eyebrow">Contact IECS</p><h2 id="contact-details-title">Let’s start a conversation.</h2><dl><dt>Contact person</dt><dd>${escapeHtml(contactDetails.name)}</dd><dt>Email</dt><dd><a href="mailto:${escapeHtml(contactDetails.email)}">${escapeHtml(contactDetails.email)}</a></dd><dt>Phone</dt><dd><a href="tel:${contactDetails.phone.replace(/[^+0-9]/g,'')}">${escapeHtml(contactDetails.phone)}</a></dd><dt>Address</dt><dd>${escapeHtml(contactDetails.address)}</dd><dt>GSTIN</dt><dd>${escapeHtml(contactDetails.gstin)}</dd></dl><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(contactDetails.address)}" target="_blank" rel="noopener">Find address on Maps ${arrow}</a><p class="visit-note">Planning a visit? Please call to arrange a suitable time.</p></section>`;}
-function cta(){return `<section class="cta section"><div class="container cta-inner"><div><p class="eyebrow">Let’s make it work</p><h2>Planning a new machine<br>or improving a line?</h2></div>${link('contact.html','Discuss your project','button button-orange')}</div></section>`;}
-function card(f,i){return `<article class="product-card" data-family="${f.id}"><button class="product-open" data-product="${f.id}" aria-label="Explore ${f.name}"><div class="product-image"><span class="product-number">0${i+1} /</span><img src="assets/generated/${f.image}.webp" alt="Illustrative ${f.name.toLowerCase()} equipment" width="1448" height="1086" loading="lazy"><span class="round-arrow" aria-hidden="true">↗</span></div><div class="product-info"><p class="eyebrow">${f.tags}</p><h3>${f.name}</h3><p>${f.desc}</p><span class="text-link">Explore capabilities <span aria-hidden="true">↗</span></span></div></button></article>`;}
+function trustedPartners() {
+  const logos = partners.map(([logo, name]) => `<li><img src="assets/partners/${logo}.png" alt="${escapeHtml(name)}" width="576" height="200" fetchpriority="low" decoding="async"></li>`).join('\n          ');
+  return `<section class="container trusted-partners" aria-labelledby="trusted-partners-title">
+    <h2 id="trusted-partners-title">Our Trusted Partners</h2>
+    <div class="partner-viewport">
+      <div class="partner-track">
+        <ul class="partner-logos" role="list">
+          ${logos}
+        </ul>
+        <ul class="partner-logos partner-logos-copy" aria-hidden="true">
+          ${logos}
+        </ul>
+      </div>
+    </div>
+  </section>`;
+}
+
+const link=(href,text,cls='button')=>`<a class="${cls}" href="${href}">${cls === 'text-link' ? `<span class="text-link-label">${text}</span>` : text}${arrow}</a>`;
+const primaryPages = [['index', 'Home'], ['services', 'Services'], ['products', 'Products'], ['about', 'About']];
+const phoneUrl = 'tel:' + contactDetails.phone.replace(/[^+0-9]/g, '');
+const primaryLink = (href, text) => link(href, text, 'button button-orange');
+const callButton = (text, extraClass = '') => `<a class="button button-orange${extraClass}" href="${phoneUrl}">${text}${icon('phone', '☎')}</a>`;
+const whatsappMessage = 'Hi IECS, I found you through your website and would like to discuss a potential project.';
+const whatsappUrl = `https://wa.me/${contactDetails.phone.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`;
+const addressQuery = encodeURIComponent(contactDetails.address);
+const mapsUrl = `https://www.google.com/maps/search/?api=1&amp;query=${addressQuery}`;
+
+function brand() {
+  return `<a class="brand" href="index.html" aria-label="IECS home"><img src="assets/iecs-logo.svg" alt="IECS" width="403" height="205"></a>`;
+}
+
+function header(current) {
+  return `<a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      ${brand()}
+      <span class="brand-caption">Industrial Engineering<br>Control Services</span>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="navigation"><span>Menu</span>${icon('menu', '≡', 'menu-icon-open')}${icon('x', '×', 'menu-icon-close')}</button>
+      <nav id="navigation" aria-label="Main navigation">
+        ${primaryPages.map(([page, label]) => `<a href="${page}.html"${current === page ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+        ${link('contact.html', 'Let’s talk', 'button button-small button-orange')}
+      </nav>
+    </div>
+  </header>`;
+}
+
+function footer() {
+  return `<footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        ${brand()}
+        <p>Practical engineering.<br>Better production.</p>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="services.html">Services</a>
+          <a href="products.html">Products</a>
+          <a href="about.html">About IECS</a>
+          <a href="contact.html">Start a conversation ${arrow}</a>
+        </nav>
+      </div>
+      <div class="footer-contact">
+        <p><strong>${escapeHtml(contactDetails.name)}</strong><br>
+          <a href="${phoneUrl}">${escapeHtml(contactDetails.phone)}</a><br>
+          <a href="mailto:${escapeHtml(contactDetails.email)}">${escapeHtml(contactDetails.email)}</a>
+        </p>
+        <p>${escapeHtml(contactDetails.address)}</p>
+        <p>GSTIN: ${escapeHtml(contactDetails.gstin)}</p>
+      </div>
+      <div class="footer-bottom">
+        <span>© ${new Date().getUTCFullYear()} IECS. All rights reserved.</span>
+        <span>Industrial Engineering Control Services</span>
+        <a href="#top">Back to top ${icon('arrow-up', '↑')}</a>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function contactSection() {
+  return `<section class="container contact-layout" aria-label="Contact IECS">
+    <aside class="contact-aside">
+      <p class="eyebrow">Contact IECS</p>
+      <h2>Have a production<br>challenge in mind?</h2>
+      <p>Talk to Prasad Bhole about your process, equipment or plant-support requirements.</p>
+      <figure class="office-map">
+        <iframe title="Google Maps view of the IECS address in Bhosari, Pune" src="https://www.google.com/maps?q=${addressQuery}&amp;output=embed" width="480" height="320" loading="lazy"></iframe>
+        <figcaption>
+          <span>Bhosari, Pune</span>
+          <a href="${mapsUrl}" target="_blank" rel="noopener">Open in Google Maps ${arrow}</a>
+        </figcaption>
+      </figure>
+    </aside>
+    <section class="sample-details contact-directory" aria-labelledby="contact-details-title">
+      <h2 id="contact-details-title">Let’s start a conversation.</h2>
+      <dl>
+        <dt>Contact person</dt><dd>${escapeHtml(contactDetails.name)}</dd>
+        <dt>Email</dt><dd><a href="mailto:${escapeHtml(contactDetails.email)}">${escapeHtml(contactDetails.email)}</a></dd>
+        <dt>Phone</dt><dd class="contact-phone">
+          <a href="${phoneUrl}">${escapeHtml(contactDetails.phone)}</a>
+          <a class="text-link whatsapp-link" href="${whatsappUrl}" target="_blank" rel="noopener"><span class="text-link-label">Chat on WhatsApp</span>${arrow}</a>
+        </dd>
+        <dt>Reg. Office Address</dt><dd>${escapeHtml(contactDetails.registeredOffice)}</dd>
+        <dt>Bhosari Office Address</dt><dd>${escapeHtml(contactDetails.address)}</dd>
+        <dt>GSTIN</dt><dd>${escapeHtml(contactDetails.gstin)}</dd>
+      </dl>
+    </section>
+  </section>`;
+}
+function cta() {
+  return `<section class="cta section">
+    <div class="container cta-inner">
+      <div><p class="eyebrow">Let’s make it work</p><h2>Planning a new machine<br>or improving a line?</h2></div>
+      <a class="button button-whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener">
+        <img class="icon" src="assets/whatsapp.svg" alt="" width="20" height="20">Chat on WhatsApp
+      </a>
+    </div>
+  </section>`;
+}
+function card(f,i){return `<article class="product-card" data-family="${f.id}"><button class="product-open" data-product="${f.id}" aria-label="Explore ${f.name}"><div class="product-image"><span class="product-number">0${i+1} /</span><img src="assets/generated/${f.image}.webp" alt="Illustrative ${f.name.toLowerCase()} equipment" width="1448" height="1086" loading="lazy"><span class="round-arrow">${arrow}</span></div><div class="product-info"><p class="eyebrow">${f.tags}</p><h3>${f.name}</h3><p>${f.desc}</p><span class="text-link"><span class="text-link-label">Explore capabilities</span>${arrow}</span></div></button></article>`;}
 function processSteps(){return `<div class="process-grid">${[['Understand','Share your component, current process, available space and the change you need.'],['Engineer','Review the proposed approach and agree the scope and requirements before the build.'],['Build & integrate','Bring the mechanical work, controls and installation together for your application.'],['Keep it running','Plan commissioning and discuss maintenance needs for the equipment after handover.']].map(([t,d],i)=>`<article><span class="step-number">0${i+1}</span><h3>${t}</h3><p>${d}</p></article>`).join('')}</div>`;}
-function intro(n,title,desc){return `<section class="page-intro container"><p class="eyebrow"><span class="orange-dot"></span>${n} / IECS</p><h1>${title}</h1><p class="intro-copy">${desc}</p></section>`;}
-const home=`<section class="hero container"><div class="hero-heading"><div><p class="eyebrow"><span class="orange-dot"></span>Engineering for the factory floor</p><h1>Make production<br>work <span class="accent">better.</span></h1></div><div class="hero-aside"><p>Need a new machine, a better assembly process or plant support? IECS brings automation, tooling, testing and electrical engineering together in Bhosari, Pune.</p>${link('services.html','Explore our capabilities','text-link')}</div></div><div class="hero-visual"><img src="assets/generated/heroes/services.webp" alt="Illustrative special-purpose machine with conveyor and electrical control cabinet" width="1672" height="941" fetchpriority="high"><div class="visual-label"><span class="label-cross" aria-hidden="true">+</span><span>Machines, controls and assembly.<br><small>Automation / Engineering / Integration</small></span></div><span class="image-note">Automation concept · Illustrative image</span></div><div class="hero-bottom"><span>From the first idea to the factory floor.</span><a href="#capabilities">Discover IECS <span aria-hidden="true">↓</span></a></div></section>
-<section class="section container" id="capabilities"><div class="section-heading"><p class="eyebrow">01 / What we do</p><div><h2>From a single task<br>to a complete production setup.</h2><p>Find support for a new manufacturing process, a custom machine or equipment already on your floor. Explore the services to see where IECS can help.</p></div></div><div class="capability-list">${groups.map(g=>[g.title,g.desc,g.id]).map(([t,d,id],i)=>`<a class="capability-row" href="services.html#${id}"><span class="mono">0${i+1}</span><h3>${t}</h3><p>${d}</p><span class="row-arrow" aria-hidden="true">↗</span></a>`).join('')}</div></section>
-<section class="section products-feature container"><div class="section-heading compact"><div><p class="eyebrow">02 / Built for your process</p><h2>Built around your process.</h2></div>${link('products.html','Explore equipment capabilities','text-link')}</div><div class="product-grid home-products">${[families[0],families[2]].map(f=>card(f,families.indexOf(f))).join('')}</div></section>
-<section class="section approach container"><div class="approach-copy"><p class="eyebrow">03 / The IECS approach</p><h2>Good engineering<br>starts with<br><span class="accent">understanding.</span></h2><p>Every factory works differently. We look at the process first, then design the equipment and controls to fit.</p>${link('about.html','Get to know IECS','text-link')}</div><div class="technical-visual"><img src="assets/generated/workbenches.webp" alt="Illustrative modular workstation showing its aluminum frame and operator work area" width="1448" height="1086" loading="lazy"><div class="technical-caption"><span class="mono">Designed around the operator</span><span aria-hidden="true">+</span></div></div></section>
+function intro(n,title,desc,action){return `<section class="page-intro container"><p class="eyebrow"><span class="orange-dot"></span>${n} / IECS</p><h1>${title}</h1><p class="intro-copy">${desc}</p>${action}</section>`;}
+const home=`<section class="hero home-hero container"><div class="hero-heading"><div class="hero-title"><p class="eyebrow"><span class="orange-dot"></span>Engineering for the factory floor</p><h1>Make production<br>work <span class="accent">better.</span></h1></div><div class="hero-aside"><p>Need a new machine, a better assembly process or plant support? IECS brings automation, tooling, testing and electrical engineering together in Bhosari, Pune.</p><div class="home-hero-inquiry">${primaryLink('contact.html','Discuss your project')}</div>${callButton('Call IECS', ' home-hero-call')}</div></div><div class="hero-visual"><img src="assets/generated/heroes/services.webp" alt="Illustrative special-purpose machine with conveyor and electrical control cabinet" width="1672" height="941" fetchpriority="high"><div class="visual-label">${icon('plus', '+', 'label-cross')}<span>Machines, controls and assembly.<br><small>Automation / Engineering / Integration</small></span></div></div></section>
+${trustedPartners()}
+<section class="section container" id="capabilities"><div class="section-heading"><p class="eyebrow">01 / What we do</p><div><h2>From a single task<br>to a complete production setup.</h2><p>Find support for a new manufacturing process, a custom machine or equipment already on your floor. Explore the services to see where IECS can help.</p></div></div><div class="capability-list">${groups.map(g=>[g.title,g.desc,g.id]).map(([t,d,id],i)=>`<a class="capability-row" href="services.html#${id}"><span class="mono">0${i+1}</span><h3>${t}</h3><p>${d}</p><span class="row-arrow">${arrow}</span></a>`).join('')}</div></section>
+<section class="section products-feature container"><div class="section-heading compact"><div><p class="eyebrow">02 / Built for your process</p><h2>Built around your process.</h2></div>${link('products.html','Explore our products','text-link')}</div><div class="product-grid home-products">${[families[0],families[2]].map(f=>card(f,families.indexOf(f))).join('')}</div></section>
+<section class="section approach container"><div class="approach-copy"><p class="eyebrow">03 / The IECS approach</p><h2>Good engineering<br>starts with<br><span class="accent">understanding.</span></h2><p>Every factory works differently. We look at the process first, then design the equipment and controls to fit.</p>${link('about.html','Get to know IECS','text-link')}</div><div class="technical-visual"><picture><source media="(max-width: 760px)" srcset="${versionedAsset('assets/generated/workstation-mobile.webp')}" width="960" height="720"><img src="assets/generated/workstation-square.webp" alt="Illustrative modular workstation showing its aluminum frame and operator work area" width="1024" height="1024" loading="lazy"></picture><div class="technical-caption"><span class="mono">Designed around the operator</span>${icon('plus', '+')}</div></div></section>
 <section class="section container"><div class="section-heading"><p class="eyebrow">04 / From concept to commissioning</p><h2>A clear path.<br>At every stage.</h2></div>${processSteps()}</section>${cta()}`;
-const products=`${intro('Equipment','Built around<br><span class="accent">your production.</span>','Explore custom machines, tooling, panels, testing systems and production equipment. Each project starts with your process and requirements.')}<section class="container catalog-content"><div class="catalog-toolbar"><div class="filters" role="group" aria-label="Filter equipment capabilities"><button class="filter active" data-filter="all" aria-pressed="true">All capabilities <span>${String(families.length).padStart(2,'0')}</span></button>${families.map(f=>`<button class="filter" data-filter="${f.id}" aria-pressed="false">${f.name}</button>`).join('')}</div><p class="catalog-result mono" aria-live="polite">${families.length} equipment groups</p></div><div class="product-grid catalog-grid">${families.map(card).join('')}</div><div class="catalog-note"><span aria-hidden="true">↳</span><p>Choose the equipment group closest to your need. Then share your component, drawing or layout to discuss a suitable build.<br><small>Illustrative equipment concepts. Images are not photographs of completed IECS projects; final layouts, features and specifications are agreed for each application.</small></p></div></section>${cta()}`;
+function productSection(family) {
+  const { id, name, variants } = family;
+  return `<section class="catalog-group" id="${id}" aria-labelledby="${id}-title" tabindex="-1">
+    <h2 class="catalog-group-heading" id="${id}-title">${escapeHtml(name)}</h2>
+    <ul class="catalog-list" role="list">
+      ${variants.map(variant => `<li class="catalog-item">
+        <img class="catalog-image" src="${escapeHtml(variant.catalogImage)}" alt="${escapeHtml(variant.imageAlt)}" width="960" height="720" loading="lazy" decoding="async">
+        <div class="catalog-item-copy">
+          <h3>${escapeHtml(variant.name)}</h3>
+          <p>${escapeHtml(variant.description)}</p>
+          <a class="text-link" href="contact.html" aria-label="Enquire about ${escapeHtml(variant.name)}"><span class="text-link-label">Enquire</span>${arrow}</a>
+        </div>
+      </li>`).join('\n      ')}
+    </ul>
+  </section>`;
+}
+
+function splitHeroHeading(label, heading, description, action) {
+  return `<div class="hero-heading">
+    <div class="hero-title">
+      <p class="eyebrow"><span class="orange-dot"></span>${label} / IECS</p>
+      <h1>${heading}</h1>
+    </div>
+    <div class="hero-aside">
+      <p>${description}</p>
+      ${action}
+    </div>
+  </div>`;
+}
+
+const products=`<section class="hero products-hero container">
+  ${splitHeroHeading('Products','Built around<br><span class="accent">your production.</span>','Explore custom machines, tooling, panels, testing systems and production equipment. Each project starts with your process and requirements.',primaryLink('contact.html','Request a quote'))}
+  <div class="hero-visual products-visual">
+    <img src="assets/generated/heroes/product-lineup.webp" alt="Illustrative lineup of a press machine, vision testing system, control panel, conveyor and mobile heated tank" width="1672" height="941" fetchpriority="high">
+    <span class="image-note">Illustrative equipment lineup</span>
+  </div>
+</section>
+<div class="container catalog-layout">
+  <nav class="catalog-index" aria-labelledby="catalog-index-title">
+    <p class="eyebrow" id="catalog-index-title">Product categories</p>
+    ${families.map(({ id, name }) => `<a href="#${id}">${escapeHtml(name)}</a>`).join('\n    ')}
+  </nav>
+  <div class="catalog-content">
+    ${families.map(productSection).join('\n    ')}
+    <p class="catalog-note">Some images are illustrative. Final layouts, features and specifications are agreed for each application.</p>
+    <div class="catalog-services">${link('services.html', 'Explore engineering and plant services', 'text-link')}</div>
+  </div>
+</div>
+${cta()}`;
 
 const serviceImages = {
  automation: 'Illustrative PLC-controlled assembly station with sensors and a component fixture',
@@ -30,30 +210,53 @@ const serviceImages = {
  testing: 'Illustrative end-of-line inspection fixture with a barcode scanner and test instrumentation',
  electrical: 'Illustrative industrial control cabinet assembly and pneumatic controls',
  production: 'Illustrative ergonomic assembly workstation, roller conveyor and material trolley',
- support: 'Illustrative engineers carrying out planned machine maintenance and commissioning'
+ support: 'Illustrative scene of technicians inspecting a guarded machine'
 };
-const services=`<section class="hero service-hero container"><div class="hero-heading"><div><p class="eyebrow"><span class="orange-dot"></span>Services / IECS</p><h1>Engineering support.<br><span class="accent">For your next production step.</span></h1></div><div class="hero-aside"><p>From a new manufacturing process to machine building and plant maintenance, explore the services below. Each group explains what IECS can help you develop, install or maintain.</p>${link('#service-capabilities','Explore our capabilities','text-link')}</div></div><div class="hero-visual"><img src="assets/generated/services/hero.webp" alt="Illustrative integrated production workshop with assembly machinery, controls and inspection equipment" width="1672" height="941" fetchpriority="high"><div class="visual-label"><span class="label-cross" aria-hidden="true">+</span><span>Connected engineering.<br><small>Develop / Build / Support</small></span></div><span class="image-note">Engineering concept · Illustrative image</span></div><div class="hero-bottom"><span>Support across the equipment lifecycle.</span><a href="#service-capabilities">Our capabilities <span aria-hidden="true">↓</span></a></div></section><section class="container service-layout" id="service-capabilities"><aside class="service-index"><p class="eyebrow">Our capabilities</p>${groups.map((g,i)=>`<a href="#${g.id}"><span class="mono">0${i+1}</span>${g.title}</a>`).join('')}</aside><div>${groups.map((g,i)=>`<section class="service-group" id="${g.id}"><p class="eyebrow">0${i+1} / Capabilities</p><h2>${g.title}</h2><p class="service-summary">${g.desc}</p><figure class="service-image"><img src="assets/generated/services/${g.id}.webp" alt="${serviceImages[g.id]}" width="1672" height="941" loading="lazy" decoding="async"><figcaption>Illustrative engineering concept</figcaption></figure>${g.items.map(it=>`<details><summary>${it.title}<span class="plus" aria-hidden="true">+</span></summary><p>${it.description}</p>${link('contact.html','Discuss your requirement','text-link')}</details>`).join('')}</section>`).join('')}</div></section>${cta()}`;
-const about=`${intro('About IECS','Engineering grounded<br>in <span class="accent">real work.</span>','Based in Bhosari, Pune, Industrial Engineering Control Services brings manufacturing and maintenance experience to industrial automation, machine building and plant engineering.')}<section class="container about-image"><img src="assets/generated/heroes/about.webp" alt="Illustrative engineering design bench and frame assembly" width="1672" height="941"><span class="image-note">Engineering concept · Illustrative image</span></section><section class="section container story"><p class="eyebrow">Our perspective</p><div><h2>The process comes first.<br>The solution follows.</h2><p>IECS was founded by an electrical engineer with 10+ years of experience in manufacturing, maintenance and engineering solutions. Our work focuses on the equipment and processes manufacturers use every day.</p><p>Our services span industrial automation, special-purpose and press machines, mechanical tooling and fixtures, testing setups, control panels and industrial electrical work. We also develop control software, traceability solutions and hydraulic and pneumatic system controls.</p><p>From process development and prototyping to complete machine building, fabrication, installation and commissioning, IECS supports the equipment lifecycle. Plant services include annual maintenance, machine relocation, pneumatic pipeline work, and lifting hoist and jib crane installation.</p></div></section><section class="section container"><div class="section-heading"><p class="eyebrow">How we work</p><h2>Considered decisions.<br>Practical outcomes.</h2></div>${processSteps()}</section><section class="section container values"><article><span class="mono">01 / Fit for purpose</span><h3>Your process sets the brief.</h3><p>Equipment and controls should respond to your actual production needs.</p></article><article><span class="mono">02 / People in mind</span><h3>Think beyond the machine.</h3><p>Operator access, reach and day-to-day use belong in the design conversation.</p></article><article><span class="mono">03 / Connected thinking</span><h3>Consider the whole system.</h3><p>Mechanical details, controls and maintenance need to work together.</p></article></section><section class="container contact-layout" aria-label="Contact IECS"><aside class="contact-aside"><p class="eyebrow">Let’s make it work</p><h2>Have a production<br>challenge in mind?</h2><p>Talk to Prasad Bhole about your process, equipment or plant-support requirements.</p>${link('contact.html','Visit our contact page','text-link')}</aside>${contactDirectory()}</section>`;
-const contact=`${intro('Contact','Let’s work on<br><span class="accent">what’s next.</span>','Call or email Prasad Bhole about your automation, machine-building, electrical or plant-support requirement.')}<section class="container contact-layout"><aside class="contact-aside"><p class="eyebrow">A useful place to start</p><h2>Tell us what<br>you need to build<br>or improve.</h2><p>Share what you have, what needs to change and any drawings or layouts available. These details help define a useful starting point.</p><ul><li>Your component, process or equipment</li><li>The problem or result you are working towards</li><li>Your site location and target timeline</li></ul></aside>${contactDirectory()}</section>`;
-const dialog=`<dialog id="product-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close product details">×</button><div id="dialog-content"></div></dialog>`;
+const services=`<section class="hero service-hero container"><div class="hero-heading"><div><p class="eyebrow"><span class="orange-dot"></span>Services / IECS</p><h1>Engineering support.<br><span class="accent">For your next production step.</span></h1></div><div class="hero-aside"><p>From a new manufacturing process to machine building and plant maintenance, explore the services below. Each group explains what IECS can help you develop, install or maintain.</p>${primaryLink('contact.html','Discuss your requirements')}</div></div><div class="hero-visual"><img src="assets/generated/services/hero.webp" alt="Illustrative production workshop with a guarded assembly cell, control cabinet and pallet conveyor" width="1672" height="941" fetchpriority="high"><div class="visual-label">${icon('plus', '+', 'label-cross')}<span>Connected engineering.<br><small>Develop / Build / Support</small></span></div><span class="image-note">Engineering concept · Illustrative image</span></div></section><div class="hero-bottom container"><span>Support across the equipment lifecycle.</span><a href="#service-capabilities">Our capabilities ${icon('arrow-down', '↓')}</a></div><section class="container service-layout" id="service-capabilities"><aside class="service-index"><p class="eyebrow">Our capabilities</p>${groups.map((g,i)=>`<a href="#${g.id}"><span class="mono">0${i+1}</span>${g.title}</a>`).join('')}</aside><div>${groups.map((g,i)=>`<section class="service-group" id="${g.id}"><p class="eyebrow">0${i+1} / Capabilities</p><h2>${g.title}</h2><p class="service-summary">${g.desc}</p><figure class="service-image"><img src="assets/generated/services/${g.id}.webp" alt="${serviceImages[g.id]}" width="1672" height="941" loading="lazy" decoding="async"><figcaption>Illustrative engineering concept</figcaption></figure>${g.items.map(it=>`<details><summary>${it.title}${icon('plus', '+', 'plus')}</summary><p>${it.description}</p>${link('contact.html','Discuss your requirement','text-link')}</details>`).join('')}</section>`).join('')}</div></section>${cta()}`;
+const about=`<section class="hero about-hero container">
+${splitHeroHeading('About IECS','Engineering grounded<br>in <span class="accent">real work.</span>','Based in Bhosari, Pune, Industrial Engineering Control Services brings manufacturing and maintenance experience to industrial automation, machine building and plant engineering.',primaryLink('contact.html','Talk to our team'))}
+<figure class="about-image">
+  <picture>
+    <source media="(max-width: 760px)" srcset="${versionedAsset('assets/generated/facility/manufacturing-floor-mobile.webp')}" width="960" height="540">
+    <img src="assets/generated/facility/manufacturing-floor.webp" alt="Illustrated IECS workshop with a glass office, technicians, wall-side machinery and material racks" width="1672" height="941" fetchpriority="high">
+  </picture>
+  <figcaption class="image-note">Illustration based on a client reference</figcaption>
+</figure>
+</section><section class="section container story"><p class="eyebrow">Our perspective</p><div><h2>The process comes first.<br>The solution follows.</h2><p>IECS was founded by an electrical engineer with 10+ years of experience in manufacturing, maintenance and engineering solutions. Our work focuses on the equipment and processes manufacturers use every day.</p><p>Our services span industrial automation, special-purpose and press machines, mechanical tooling and fixtures, testing setups, control panels and industrial electrical work. We also develop control software, traceability solutions and hydraulic and pneumatic system controls.</p><p>From process development and prototyping to complete machine building, fabrication, installation and commissioning, IECS supports the equipment lifecycle. Plant services include annual maintenance, machine relocation, pneumatic pipeline work, and lifting hoist and jib crane installation.</p></div></section>
+<section class="section container facility-section" aria-labelledby="facility-title">
+  <div class="section-heading compact"><h2 id="facility-title">Workshop facilities</h2></div>
+  <div class="product-grid facility-grid">
+    <figure>
+      <img src="assets/generated/facility/tool-room.webp" alt="Illustrated tool room with a milling machine, lathe and central workbench" width="1200" height="900" loading="lazy" decoding="async">
+      <figcaption>Tool room</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/generated/facility/fabrication-area.webp" alt="Illustrated fabrication area with a welding station, metal stock and a cut-off saw" width="1200" height="900" loading="lazy" decoding="async">
+      <figcaption>Fabrication area</figcaption>
+    </figure>
+  </div>
+  <p class="catalog-note">Illustrations based on client references.</p>
+</section>
+${trustedPartners()}
+<section class="section container"><div class="section-heading"><p class="eyebrow">How we work</p><h2>Considered decisions.<br>Practical outcomes.</h2></div>${processSteps()}</section><section class="section container values"><article><span class="mono">01 / Fit for purpose</span><h3>Your process sets the brief.</h3><p>Equipment and controls should respond to your actual production needs.</p></article><article><span class="mono">02 / People in mind</span><h3>Think beyond the machine.</h3><p>Operator access, reach and day-to-day use belong in the design conversation.</p></article><article><span class="mono">03 / Connected thinking</span><h3>Consider the whole system.</h3><p>Mechanical details, controls and maintenance need to work together.</p></article></section>${contactSection()}`;
+const contact=`${intro('Contact','Let’s work on<br><span class="accent">what’s next.</span>','Call or email Prasad Bhole about your automation, machine-building, electrical or plant-support requirement.',callButton('Call Prasad Bhole'))}${contactSection()}`;
+const dialog=`<dialog id="product-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close product details">${icon('x', '×')}</button><div id="dialog-content"></div></dialog>`;
 const pages = {
  index: {title:'IECS — Industrial Engineering in Bhosari, Pune', description:'Industrial automation, custom machines, testing, electrical systems and plant support from IECS in Bhosari, Pune.', body:home},
- products: {title:'Custom Equipment — IECS', description:'Explore IECS special-purpose and press machines, tooling, control panels, testing systems, conveyors and material-handling capabilities.', body:products},
+ products: {title:'Products — IECS', description:'Explore IECS special-purpose and press machines, tooling, control panels, testing systems, conveyors and material-handling capabilities.', body:products},
  services: {title:'Industrial Engineering Services — IECS', description:'PLC automation, SPMs, fixtures, EOL testing, traceability, electrical work, pneumatic pipelines, maintenance and machine relocation.', body:services},
  about: {title:'About IECS — Industrial Engineering Control Services', description:'IECS in Bhosari, Pune was founded by an electrical engineer with 10+ years of manufacturing, maintenance and engineering experience.', body:about},
  contact: {title:'Contact Prasad Bhole — IECS, Bhosari, Pune', description:'Contact IECS at +91 9527380281 or iecs.control@gmail.com. S. No. 121, Sadguru Nagar, Kate Estate, Bhosari, Pune 411039.', body:contact}
 };
 for(const [name,page]of Object.entries(pages)){
 const prefix=path.relative(path.dirname(name+'.html'),'.').split(path.sep).join('/')+(name.includes('/')?'/':'');
-const html=`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="${escapeHtml(page.description||'IECS, Bhosari, Pune: industrial automation, special-purpose machines, press machines, fixtures, panels, EOL testing, traceability and plant support.')}"><title>${escapeHtml(page.title)}</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/site.css"><script src="js/site.js" defer></script></head><body id="top">${header(page.parent||name)}<main id="main">${page.body}</main>${footer()}${dialog}</body></html>`;
+const html=`<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="${escapeHtml(page.description||'IECS, Bhosari, Pune: industrial automation, special-purpose machines, press machines, fixtures, panels, EOL testing, traceability and plant support.')}"><title>${escapeHtml(page.title)}</title><link rel="icon" href="assets/iecs-logo.svg" type="image/svg+xml"><link rel="preload" href="${manropeFont}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="css/typography.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/site.css"><script id="lucide-cdn" src="https://unpkg.com/lucide@1.87.0/dist/umd/lucide.min.js" async></script><script src="js/site.js" defer></script></head><body id="top">${header(page.parent||name)}<main id="main">${page.body}</main>${footer()}${name === 'index' ? dialog : ''}</body></html>`;
 fs.mkdirSync(path.dirname(name+'.html'),{recursive:true});
-fs.writeFileSync(`${name}.html`,html.replace(/((?:href|src)=")(?!#|https?:|mailto:|tel:|data:)([^"]+)/g,(_,attr,url)=>attr+prefix+url).replaceAll('↗', '<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.5"/></svg>').replaceAll('↓', '<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.5"/></svg>').replaceAll('↑', '<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.5"/></svg>').replaceAll('↳', '<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.5"/></svg>'));
+fs.writeFileSync(`${name}.html`, html.replace(
+  /((?:href|src)=")(?!#|https?:|mailto:|tel:|data:)([^"]+)/g,
+  (_, attr, url) => attr + prefix + (url !== manropeFont && /^(?:assets|css|js)\//.test(url) ? versionedAsset(url) : url),
+));
 }
 fs.writeFileSync('js/catalog.json',JSON.stringify(families,null,2)+'\n');
 fs.writeFileSync('js/pages.json',JSON.stringify(Object.entries(pages).map(([name,p])=>({url:name+'.html',title:p.title,type:p.type||'main'})),null,2));
-// Deployment output includes only the current website and its public assets.
-fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist');
-for(const file of Object.keys(pages)){fs.mkdirSync(path.dirname(`dist/${file}.html`),{recursive:true});fs.copyFileSync(`${file}.html`,`dist/${file}.html`);}
-for(const dir of ['css','js'])fs.cpSync(dir,`dist/${dir}`,{recursive:true});
-fs.mkdirSync('dist/assets');for(const dir of ['generated','fonts'])fs.cpSync(`assets/${dir}`,`dist/assets/${dir}`,{recursive:true});fs.copyFileSync('assets/favicon.svg','dist/assets/favicon.svg');
-console.log(`Built ${Object.keys(pages).length} pages: Home, About, Services, Equipment and Contact. Current website assets only.`);
+console.log(`Generated ${Object.keys(pages).length} pages and the catalogue data in the project root.`);

@@ -6,7 +6,7 @@
 
 The current five-page IECS site is the only website implementation retained in the active branches. Removed 113 retired files from the primary repository: archived CSS/JavaScript, previous hero/product/partner images and logos, unused product recreations, original page transcriptions, and superseded catalogue and redesign records. The active illustrations, fonts, client-source configuration and current coverage audit are retained.
 
-Build and content checks require the retired source directories to remain absent. The generated `dist/` contains only the current public website. All client service requirements remain covered.
+Build and content checks require the retired source directories to remain absent. The static website is served directly from the project root. All client service requirements remain covered.
 
 ## Excluded repository
 

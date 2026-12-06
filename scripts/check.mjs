@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-const root=path.resolve('dist');
-const pages=JSON.parse(fs.readFileSync('dist/js/pages.json','utf8'));
+const root=path.resolve('.');
+const pages=JSON.parse(fs.readFileSync(path.join(root,'js/pages.json'),'utf8'));
 const counts=Object.fromEntries(['main','family','product','service'].map(type=>[type,pages.filter(p=>p.type===type).length]));
 assert.deepEqual(counts,{main:5,family:0,product:0,service:0});
 assert.equal(new Set(pages.map(p=>p.url)).size,pages.length,'Page URLs must be unique');
@@ -17,7 +17,7 @@ for(const {url:route} of pages){
   if(/^(https?:|mailto:|tel:|data:)/.test(url))continue;
   const target=new URL(url,new URL(route,'https://iecs.example/'));
   const file=path.resolve(root,'.'+decodeURIComponent(target.pathname));
-  assert(file.startsWith(root+path.sep),`${route}: link must stay inside build`);
+  assert(file.startsWith(root+path.sep),`${route}: link must stay inside the site`);
   assert(fs.existsSync(file),`${route}: missing ${url}`);
   if(target.hash&&path.extname(file)==='.html'){
    const dest=file===path.join(root,route)?html:fs.readFileSync(file,'utf8');
@@ -29,7 +29,7 @@ for(const {url:route} of pages){
 const contact=fs.readFileSync(path.join(root,'contact.html'),'utf8');
 assert(!/<(?:form|input|textarea|select)\b|brief-result|enquiry-form/.test(contact),'Contact page must not contain the removed form');
 assert(contact.includes('contact-details-title'),'Contact details must be present');
-const catalog=JSON.parse(fs.readFileSync('dist/js/catalog.json','utf8'));
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'js/catalog.json'),'utf8'));
 const equipment=JSON.parse(fs.readFileSync('config/equipment.json','utf8'));
 assert.deepEqual(catalog,equipment,'Published equipment must match the current client-aligned source');
 assert.equal(catalog.length,6);
@@ -48,13 +48,13 @@ for(const file of [...pages.map(p=>p.url),'js/catalog.json']){
  assert(!/SCADA|[Rr]obotic|hello@iecs|00000|Preview placeholders|ESD.safe|[Gg]enuine spares/.test(published),file+': unsupported claims and preview details removed');
 }
 for(const f of catalog){
- assert(fs.existsSync(`dist/assets/generated/${f.image}.webp`));
+ assert(fs.existsSync(path.join(root,`assets/generated/${f.image}.webp`)));
  for(const v of f.variants){
   if(v.image)assert(fs.existsSync(path.join(root,v.image)),`${v.name}: missing concept image`);
+  assert(v.catalogImage && fs.existsSync(path.join(root,v.catalogImage)),`${v.name}: missing product image`);
  }
 }
 for(const retired of ['assets/trash','assets/images','assets/generated/products']){assert(!fs.existsSync(retired),`${retired}: retired website files must stay removed`);}
-assert(!fs.existsSync('dist/assets/trash'));
-for(const folder of ['products','services']){assert(!fs.existsSync(folder),`${folder}: removed page directory must stay absent`);assert(!fs.existsSync(path.join(root,folder)),`${folder}: removed pages must not be deployed`);}
-const css=fs.readFileSync('css/site.css','utf8');assert(css.includes('prefers-reduced-motion'));assert(css.includes('background:#fff'));
+for(const folder of ['products','services']){assert(!fs.existsSync(path.join(root,folder)),`${folder}: removed page directory must stay absent`);}
+const css=fs.readFileSync('css/site.css','utf8');assert(css.includes('prefers-reduced-motion'));assert(/background:\s*#fff\b/.test(css));
 console.log(`Static checks passed: ${pages.length} pages, ${checked} links/assets, 6 equipment groups, 23 documented services, all anchors resolved, retired website files absent.`);
