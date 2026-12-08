@@ -319,17 +319,6 @@
   color: var(--muted);
 }
 
-.image-note {
-  position: absolute;
-  bottom: var(--space-12);
-  right: var(--space-12);
-  font-family: var(--font-mono);
-  font-size: var(--type-caption);
-  background: #fff;
-  padding: var(--space-4) var(--space-8);
-  color: #555a55;
-}
-
 .section-heading {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -365,12 +354,6 @@
     bottom: var(--space-36);
     padding: var(--space-12);
     gap: var(--space-12);
-  }
-
-  .image-note {
-    bottom: var(--space-8);
-    right: var(--space-8);
-    padding: var(--space-4) var(--space-4);
   }
 
   .section-heading {
@@ -660,10 +643,6 @@ dialog::backdrop {
 
 .variant .text-link {
   min-height: 44px;
-}
-
-.dialog-note {
-  margin-top: var(--space-24);
 }
 
 .dialog-error {

@@ -32,8 +32,8 @@ const report=requirements.map(([service,group,terms],i)=>{
  const details=[...(sections[group]||'').matchAll(/<details>([\s\S]*?)<\/details>/g)].map(m=>m[1]);
  const match=details.find(body=>terms.every(term=>term.split('|').some(t=>normalize(body).includes(t))));
  assert(match,`${i+1}. Missing client service: ${service}`);
- assert(match.includes('href="contact.html"'),`${service}: an enquiry path is required`);
- return {number:i+1,service,url:`services.html#${group}`,status:'covered'};
+ assert(match.includes('href="contact"'),`${service}: an enquiry path is required`);
+ return {number:i+1,service,url:`/services#${group}`,status:'covered'};
 });
 const pages=['index','about','services','products','contact'];
 for(const page of pages){

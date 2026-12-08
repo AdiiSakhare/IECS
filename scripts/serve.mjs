@@ -10,12 +10,18 @@ const types = {
   '.css': 'text/css',
   '.js': 'text/javascript',
   '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 };
-const publicPath = /^(?:(?:index|about|contact|products|services)\.html$|(?:css|js)\/|assets\/(?:(?:generated|fonts|partners)\/|(?:iecs-logo|whatsapp)\.svg$))/;
+const pageFiles = JSON.parse(fs.readFileSync(path.join(root, 'js/pages.json'), 'utf8')).map(page => page.url);
+const cleanRoutes = new Map(pageFiles.map(file => [file === 'index.html' ? '/' : '/' + file.slice(0, -5), file]));
+const publicFiles = new Set([...pageFiles, 'robots.txt', 'sitemap.xml']);
+const publicAsset = /^(?:(?:css|js)\/|assets\/(?:(?:generated|fonts|partners)\/|(?:iecs-logo|whatsapp)\.svg$))/;
 
 http.createServer((req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -27,8 +33,9 @@ http.createServer((req, res) => {
     return res.end('Bad request');
   }
 
-  const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
-  if (!publicPath.test(path.relative(root, file))) {
+  const file = path.resolve(root, cleanRoutes.get(pathname) ?? '.' + pathname);
+  const relative = path.relative(root, file);
+  if (!publicFiles.has(relative) && !publicAsset.test(relative)) {
     res.writeHead(404);
     return res.end('Not found');
   }
